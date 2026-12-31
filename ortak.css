@@ -1,0 +1,68 @@
+/* © 2026 Fatih Eren Çetin. Tüm hakları saklıdır.
+   Ortak: yazı tipleri, renkler, 9:16 kare kutusu, ses düğmesi. Üç parça da (yol, balkon, mektup) bunu kullanır. */
+/* Yazı tipleri (pakette; dışarıdan istek yok) */
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap;
+  src: url("fonts/bodoni-moda-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap;
+  src: url("fonts/bodoni-moda-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("fonts/alegreya-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("fonts/alegreya-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Alegreya"; font-style: italic; font-weight: 400 900; font-display: swap;
+  src: url("fonts/alegreya-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Alegreya"; font-style: italic; font-weight: 400 900; font-display: swap;
+  src: url("fonts/alegreya-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --fildisi: #fbf3e2;
+  --altin: #f0cf8e;
+  --altin-koyu: #b8924a;
+  --ipucu: #ecdcb6;
+  --gece-mavi: #070d1f;
+  --f-altin: #ffd98a; --f-gul: #ff8fa8; --f-buz: #bfe6ff; --f-kor: #ff6a5c; --f-canak: #ffd98a;
+  --kagit: #f6f1e9; --kagit-arka: #ece4d6; --murekkep: #241a29; --vurgu: #8a2a3c; --zarf-yazi: #e6c98a;
+  --baslik: "Bodoni Moda", "Didot", "Georgia", serif;
+  --metin: "Alegreya", "Georgia", serif;
+  --yumusak: cubic-bezier(.16, 1, .3, 1);
+  /* ortak.js günceller: 9:16 fotoğraf kutusunun ekrandaki yeri (px) */
+  --ml: 0px; --mg: 100vw; --mh: 100vh;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--gece-mavi); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--fildisi); font-family: var(--metin); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+button { font: inherit; color: inherit; }
+/* 9:16 fotoğraf kutusu: içindeki her şey karenin kesirleriyle (yüzde) yerleştirilir */
+.kare { position: absolute; left: var(--ml); top: 0; width: var(--mg); height: var(--mh); }
+
+/* Ses düğmesi */
+.ses { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 61;
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(240, 207, 142, .38); background: rgba(7, 13, 31, .5); color: var(--altin);
+  transition: background-color .3s var(--yumusak), border-color .3s var(--yumusak), opacity .8s var(--yumusak) .6s; -webkit-tap-highlight-color: transparent; }
+/* kapı kapalıyken görünmez: kapı ilk sayfadaki gibi sade kalır; açılınca belirir */
+.ses[hidden] { display: none; }
+.ses:hover { background: rgba(7, 13, 31, .72); border-color: rgba(240, 207, 142, .7); }
+.ses:active { background: rgba(240, 207, 142, .22); }
+.ses svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ses .dalga, .ses .cizgi { transition: opacity .3s var(--yumusak); }
+.ses .dalga { opacity: 0; } .muzik-acik .ses .dalga { opacity: 1; } .muzik-acik .ses .cizgi { opacity: 0; }
+
+/* ===== Çalar kartı (calar.js): YouTube'un oynatıcısı; ses düğmesinin solunda, üst sırada durur =====
+   Şarkı başlarken birkaç saniye görünür, sonra çekilir. Gizliyken de belgede kalır (çalan şarkı kesilmesin). */
+.c-panel { position: fixed; top: max(12px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 54px); z-index: 60;
+  width: min(200px, calc(100vw - 78px - env(safe-area-inset-left) - env(safe-area-inset-right))); aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+  background: #05070f; box-shadow: 0 8px 26px rgba(2, 5, 16, .5);
+  opacity: 0; transform: translateY(-6px); pointer-events: none;
+  transition: opacity .35s var(--yumusak), transform .35s var(--yumusak); }
+.c-panel.c-acik { opacity: 1; transform: none; pointer-events: auto; }
+.c-panel .c-ic, .c-panel iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* korkuluktaki mektup öndeyken panel görünmez: kâğıdın ve düğmelerin üstüne binmez */
+.m-acik .c-panel, .m-acik .c-panel.c-acik { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.sakin .c-panel { transition: opacity .2s linear; transform: none; }

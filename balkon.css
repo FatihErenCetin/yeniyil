@@ -1,0 +1,128 @@
+/* © 2026 Fatih Eren Çetin. Tüm hakları saklıdır.
+   Balkon: orkidenin yanında kar küresi, geri sayım, 2027 kutlaması, dilek fenerleri.
+   Bu dosyadaki her ad b- ile başlar; yerler ortak.js'teki Olcu ve balkon.js'teki B_OLCU'dan gelir. */
+
+#balkon { position: fixed; inset: 0; z-index: 1; overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none; background: var(--gece-mavi);
+  transition: opacity .9s var(--yumusak), visibility 0s linear .9s; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#balkon.b-hazir { visibility: visible; opacity: 1; transition: opacity .9s var(--yumusak); }
+html[data-durum="balkon"] #balkon { pointer-events: auto; }
+
+/* geniş ekranda yanlar: fotoğrafın bulanık hali */
+.b-dolgu { position: absolute; inset: -6%; display: none; background: url("manzara/balkon-gece.webp") center / cover no-repeat; filter: blur(30px) brightness(.5) saturate(.9); }
+.genis .b-dolgu { display: block; }
+.b-kare { overflow: hidden; }
+.genis .b-kare { box-shadow: 0 0 90px 40px rgba(4, 8, 20, .55); }
+
+.b-foto, .b-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 2027 karesi gece karesiyle piksel piksel hizalı: yalnız opaklık geçişi */
+/* canlı manzara: fotoğrafın üstünde, aynı karenin döngü videosu; oynamaya başlayınca belirir */
+.b-canli { z-index: 0; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; background: none; }
+.b-canli.b-gorunur { opacity: 1; }
+/* videoda orkide de salındığı için durağan ön plan kaplaması kalkar; fenerler aynı biçimdeki maskeyle ön planın arkasında kalır */
+/* gece yarısı kutlaması: fişek videosu ve 2027 karesi canlı manzaranın üstüne "açık olan kalır" kipinde biner;
+   fişekler ve yazı görünür, altta kar, bulutlar ve deniz kıpırdamayı sürdürür (manzara donmaz) */
+.b-canli.b-gorunur ~ .b-video, .b-canli.b-gorunur ~ .b-2027 { mix-blend-mode: lighten; }
+html.b-canli-maske .b-on { opacity: 0 !important; }
+html.b-canli-maske .b-gok { -webkit-mask: url(manzara/balkon-maske.webp) center / 100% 100% no-repeat; mask: url(manzara/balkon-maske.webp) center / 100% 100% no-repeat; }
+.b-2027 { z-index: 1; opacity: 0; pointer-events: none; transition: opacity 1.5s ease; }
+.b-2027.b-gorunur { opacity: 1; }
+/* video tam kareyi içerir: ön plan kaplamasının ve kürenin üstünde oynar */
+.b-video { z-index: 8; opacity: 0; pointer-events: none; transition: opacity .6s ease; background: none; }
+.b-video.b-gorunur { opacity: 1; }
+
+/* ayın halesi ve çam dalındaki ampuller: çok hafif soluk alıp verir */
+.b-ay { position: absolute; left: 76%; top: 33.3%; width: 27%; aspect-ratio: 1; z-index: 2; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(214, 226, 255, .13), rgba(190, 205, 255, .05) 45%, transparent 72%);
+  transform: translate(-50%, -50%); animation: b-ay 9s ease-in-out infinite alternate; }
+@keyframes b-ay { from { opacity: .4; transform: translate(-50%, -50%) scale(.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+.b-ampul { position: absolute; width: 5.4%; aspect-ratio: 1; margin: -2.7% 0 0 -2.7%; z-index: 5; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: .2;
+  background: radial-gradient(closest-side, rgba(255, 226, 160, .8), rgba(255, 190, 110, .24) 45%, transparent 75%);
+  animation: b-ampul 3.4s ease-in-out infinite alternate; }
+@keyframes b-ampul { from { opacity: .06; } to { opacity: .5; } }
+
+.b-gok { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.b-on { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 4; pointer-events: none; transition: opacity .7s ease; }
+/* kutlamada 2027 karesi kendi ön planını taşır: kaplama, ampul parıltıları ve küre çekilir */
+.b-kutlama .b-on, .b-kutlama .b-salla, .b-kutlama .b-ampul, .b-kutlama .b-ay { opacity: 0 !important; animation: none; }
+
+/* kar küresi */
+.b-salla { position: absolute; z-index: 5; pointer-events: none; transform-origin: 50% 100%; transition: opacity .7s ease; }
+.b-kopya { position: absolute; opacity: 0; background-image: url("manzara/balkon-gece.webp"); background-repeat: no-repeat; }
+.b-kopya-cam { border-radius: 50%; }
+.b-kopya-kaide { border-radius: 0 0 16% 16%; }
+.b-sallaniyor .b-kopya { opacity: 1; }
+.b-sallaniyor { animation: b-salla .95s cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes b-salla {
+  0% { transform: rotate(0) scale(1); } 14% { transform: rotate(-2.2deg) scale(1.04); } 36% { transform: rotate(1.7deg) scale(1.04); }
+  58% { transform: rotate(-1.1deg) scale(1.03); } 78% { transform: rotate(.5deg) scale(1.015); } 100% { transform: rotate(0) scale(1); } }
+.b-kure-tuval { position: absolute; left: 0; top: 0; }
+/* küredeki ev: fotoğrafın ev eklenmiş halinden kesilen parça; kenarı yumuşak yuvarlak maskeyle erir (dikdörtgen kenarı görünmez) */
+.b-ev { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); mask-image: radial-gradient(closest-side, #000 74%, transparent 100%); }
+/* kutlamada sallanan küre çekilir: ev, videonun ve 2027 karesinin üstünde bu ikinci kopyayla kalır */
+.b-ev-ust { z-index: 8; opacity: 0; transition: opacity .5s ease .7s; }
+.b-kutlama .b-ev-ust { opacity: 1; transition: opacity .3s ease; }
+.b-kure { position: absolute; z-index: 6; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none;
+  transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent; }
+.b-kure:active { cursor: grabbing; }
+.b-kure:focus-visible { outline: 2px solid var(--altin); outline-offset: 3px; }
+
+/* dilek fenerleri: görüntü canvas'ta, dokunma alanı burada */
+.b-fener { position: absolute; left: 0; top: 0; z-index: 6; margin: 0; padding: 0; border: 0; border-radius: 46% 46% 40% 40%; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; will-change: transform; }
+.b-fener[hidden] { display: none; }
+.b-fener:focus-visible { outline: 2px solid var(--altin); outline-offset: 2px; }
+
+/* dilek: fenerin ucunda sallanan küçük kâğıt */
+.b-dilek { position: absolute; left: 0; top: 0; z-index: 9; width: min(70vw, 272px); padding: 15px 18px 16px; border-radius: 3px; cursor: pointer;
+  color: var(--murekkep); background: linear-gradient(178deg, #fcf7ee, var(--kagit) 58%, #eee4d3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 12px 34px rgba(3, 6, 18, .55), 0 0 44px rgba(255, 174, 92, .24);
+  font: italic 500 1.08rem/1.42 var(--metin); text-align: center; opacity: 0; pointer-events: none;
+  transform-origin: var(--b-ipx, 50%) 0; transform: translateY(-10px) rotate(-1.2deg) scale(.95);
+  transition: opacity .4s var(--yumusak), transform .6s var(--yumusak); }
+.b-dilek.b-acik { opacity: 1; pointer-events: auto; transform: translateY(0) rotate(-1.2deg) scale(1); }
+.b-dilek::before { content: ""; position: absolute; left: var(--b-ipx, 50%); top: -14px; width: 1px; height: 14px; background: linear-gradient(rgba(240, 207, 142, .2), rgba(240, 207, 142, .85)); }
+.b-dilek::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 1px; background: linear-gradient(90deg, transparent, rgba(184, 146, 74, .55), transparent); }
+.b-dilek-yazi { margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* isteğe bağlı: gece yarısına kalan süre */
+.b-kalan { position: absolute; left: 50%; top: calc(var(--mh) * .185); z-index: 6; margin: 0; transform: translate(-50%, -50%); white-space: nowrap;
+  font: italic 500 clamp(2.6rem, calc(var(--mh) * .075), 5.2rem)/1 var(--baslik); letter-spacing: .02em; color: var(--altin);
+  text-shadow: 0 0 18px rgba(232, 190, 110, .55), 0 0 46px rgba(232, 170, 90, .28), 0 2px 14px rgba(4, 8, 22, .85); font-variant-numeric: tabular-nums lining-nums; pointer-events: none;
+  animation: b-kalan-nefes 4.5s ease-in-out infinite; }
+@keyframes b-kalan-nefes { 0%, 100% { opacity: .82; } 50% { opacity: 1; } }
+.sakin .b-kalan { animation: none; opacity: .95; }
+.m-acik .b-kalan, .b-kutlama .b-kalan { display: none; }
+.b-kalan[hidden] { display: none; }
+
+/* geri sayım: gökte, çiçeklerin üstünde; mektup açıkken de görünür */
+#b-sayac { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+#b-sayac[hidden] { display: none; }
+.m-acik #b-sayac::before { content: ""; position: absolute; left: 50%; top: calc(var(--mh) * var(--b-sayac-y, .215)); width: calc(var(--mh) * .44); aspect-ratio: 1; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(5, 9, 24, .8), rgba(5, 9, 24, .42) 55%, transparent); }
+.b-sayi { position: absolute; left: 50%; top: calc(var(--mh) * var(--b-sayac-y, .215)); transform: translate(-50%, -50%);
+  font: italic 500 calc(var(--mh) * .135)/1 var(--baslik); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; color: var(--altin);
+  text-shadow: 0 0 .22em rgba(255, 196, 110, .5), 0 .04em .3em rgba(4, 8, 22, .75); animation: b-sayi-gir .42s var(--yumusak) .1s both; }
+.b-sayi.b-son { font-size: calc(var(--mh) * .19); color: #ffe6b0; text-shadow: 0 0 .26em rgba(255, 206, 130, .7), 0 .04em .3em rgba(4, 8, 22, .75); }
+.b-sayi.b-cik { animation: b-sayi-cik .24s ease both; }
+@keyframes b-sayi-gir { from { opacity: 0; transform: translate(-50%, -38%) scale(.92); filter: blur(6px); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0); } }
+@keyframes b-sayi-cik { to { opacity: 0; transform: translate(-50%, -62%) scale(1.06); filter: blur(5px); } }
+
+/* hareket azaltma */
+.sakin .b-ay, .sakin .b-ampul, .sakin .b-sallaniyor { animation: none; }
+.sakin .b-sayi { animation: none; }
+.sakin .b-sayi.b-cik { display: none; }
+.sakin .b-dilek, .sakin .b-2027, .sakin .b-on, .sakin #balkon { transition-duration: .01s; }
+
+/* Baştan oynat düğmesi: yalnız balkonda, sol altta; mektup açıkken, geri sayımda ve kutlamada görünmez */
+.b-bastan { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 25;
+  display: none; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border: 1px solid rgba(240, 207, 142, .38); background: rgba(7, 13, 31, .5); color: var(--altin);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: b-bastan-gir .8s var(--yumusak) 1.2s both; }
+html[data-durum="balkon"] .b-bastan { display: grid; }
+html.m-acik .b-bastan, html.b-kutlama .b-bastan, html.p-acik .b-bastan, #b-sayac:not([hidden]) ~ .b-bastan { display: none; }
+.b-bastan:hover { background: rgba(7, 13, 31, .72); border-color: rgba(240, 207, 142, .7); }
+.b-bastan:active { background: rgba(240, 207, 142, .22); }
+.b-bastan svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes b-bastan-gir { from { opacity: 0; } to { opacity: 1; } }
+.sakin .b-bastan { animation: none; }

@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- © 2026 Fatih Eren Çetin. Tüm hakları saklıdır. -->
+<!-- BU DOSYA ELLE DEĞİŞTİRİLMEZ: arac/birlestir.py, parca/ klasöründeki parçalardan üretir. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070d1f">
+<meta name="description" content="Küçük bir yılbaşı sayfası.">
+<meta property="og:title" content="Yeni yıl">
+<meta property="og:description" content="Küçük bir yılbaşı sayfası.">
+<title>Yeni yıl</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d1f'/%3E%3Cpath d='M16 4.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1-8.1-2.4 8.1-2.4z' fill='%23f0cf8e'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bodoni-moda-italic-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="manzara/yol-sonuk.webp" fetchpriority="high">
+<link rel="preload" as="image" href="manzara/plak-masa.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="manzara/pikap.webp">
+  <link rel="stylesheet" href="ortak.css?v=0101004315">
+<link rel="stylesheet" href="plak.css?v=0101004315">
+<link rel="stylesheet" href="yol.css?v=0101004315">
+<link rel="stylesheet" href="balkon.css?v=0101004315">
+<link rel="stylesheet" href="mektup.css?v=0101004315">
+</head>
+<body>
+
+<!-- Ses düğmesi: muzik.js yüklendiyse görünür (ortak.js açar) -->
+<button class="ses" type="button" aria-label="Müziği aç" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/>
+    <path class="dalga" d="M15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/>
+    <path class="cizgi" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/>
+  </svg>
+</button>
+
+<!-- 0. PLAK: hediye paketleri (her biri bir plak) → pikap → iğne → pencere → karlı yol (plak.css, plak.js) -->
+<div id="plak" hidden>
+
+  <!-- Masa: yukarıdan görünen hediye paketleri. Paketler ve kapaklar plak.js ile dizilir (ortak.js: Sarkilar). -->
+  <section class="p-sahne p-masa" aria-label="Hediye paketleri">
+    <div class="p-kare">
+      <img class="p-foto" data-p-src="manzara/plak-masa.webp" alt="" width="1080" height="1920" decoding="async">
+      <div class="p-paketler" id="p-paketler"></div>
+    </div>
+  </section>
+
+  <!-- Pikap: seçilen plak tablada; iğne plağa konunca şarkı başlar -->
+  <section class="p-sahne p-pikap" aria-label="Pikap">
+    <div class="p-kare">
+      <img class="p-foto" data-p-src="manzara/pikap.webp" alt="" width="1080" height="1920" decoding="async">
+      <img class="p-foto p-igne" data-p-src="manzara/pikap-igne.webp" alt="" width="1080" height="1920" decoding="async">
+      <button type="button" class="p-kol" id="p-kol" aria-label="İğneyi plağa koy"></button>
+    </div>
+  </section>
+
+  <!-- Pencere: kamera plaktan kalkar, cama gider, camdan karlı yola çıkar. Yalnızca görsel. -->
+  <div class="p-sahne p-cam" aria-hidden="true">
+    <div class="p-kare">
+      <img class="p-foto p-k-cam" data-p-src="manzara/cam.webp" alt="" width="1080" height="1920" decoding="async">
+      <img class="p-foto p-k-yol" data-p-src="manzara/yol-sonuk.webp" alt="" width="1080" height="1920" decoding="async">
+      <video class="p-foto p-video" id="p-v1" muted playsinline preload="auto" data-p-src="manzara/kalkis.mp4"></video>
+      <video class="p-foto p-video" id="p-v2" muted playsinline preload="auto" data-p-src="manzara/cikis-cam.mp4"></video>
+    </div>
+  </div>
+
+  <!-- Etiket: plağın ortasındaki yuvarlak kâğıt (seçilen albümün kapağı). Sahnelerin üstünde durur ki kamera kalkarken yumuşakça erisin. -->
+  <div class="p-ust" aria-hidden="true"><div class="p-kare"><div class="p-etiket" id="p-etiket"><i class="p-etiket-doner"><img alt=""></i></div></div></div>
+
+  <!-- İpuçları: ekranın görünen kısmına sabit -->
+  <div class="p-yazi">
+    <p class="p-ipucu p-ipucu-masa" data-metin="plak-ipucu">Bir plak seç</p>
+    <p class="p-ipucu p-ipucu-pikap" data-metin="pikap-ipucu">İğneyi plağa koy</p>
+  </div>
+</div>
+
+<!-- 1. YOL: ışıklı orman yolu → ortadaki çam → mektup → fişekler → dönüp evi görme → kürenin camından çıkış (yol.css, yol.js) -->
+<main id="yol">
+
+  <!-- Sabit sahne: fotoğraflar, fişekler, kar. Yalnızca görsel. -->
+  <div class="y-sahne" aria-hidden="true">
+    <!-- geniş ekranda fotoğrafın iki yanı: aynı karelerin enine yayılmış, bulanık hali -->
+    <div class="y-yan"><i class="y-yan-yol"></i><i class="y-yan-agac"></i><i class="y-yan-yanik"></i><i class="y-yan-ev"></i></div>
+    <!-- yedek geri çekilmede (küreden çıkış videosu yoksa) daralan çember: sahne kürenin camından görünür -->
+    <div class="y-delik">
+      <!-- kap: ağaç karesi + fişekler + kar birlikte küçülür -->
+      <div class="y-kap">
+        <div class="y-kare">
+          <div class="y-salla">
+            <div class="y-kat y-k-yol">
+              <img src="manzara/yol-sonuk.webp" alt="" width="1080" height="1920" decoding="async" fetchpriority="high">
+              <img class="y-yanik" src="manzara/yol-yanik.webp" alt="" width="1080" height="1920" decoding="async">
+            </div>
+            <!-- yürüyüş kareleri (varsa): geçişte kaydırmaya göre çizilir -->
+            <canvas class="y-yuruyus" width="540" height="960"></canvas>
+            <div class="y-kat y-k-agac"><div class="y-agac-ic">
+              <img src="manzara/agac-sonuk.webp" alt="" width="1080" height="1920" decoding="async">
+              <img class="y-yanik" src="manzara/agac-yanik.webp" alt="" width="1080" height="1920" decoding="async">
+            </div></div>
+            <!-- yürürken yanlardan geçen ağaçların karartısı -->
+            <div class="y-kenar"></div>
+            <!-- bitiş filmi: ağaçtan eve dönüş, yeniden ağaca dönüş, kürenin camından çıkış (dosyaları yol.js bağlar) -->
+            <div class="y-film" hidden>
+              <img class="y-film-kare" alt="" width="1080" height="1920" decoding="async">
+              <video class="y-film-v" muted playsinline preload="none" disablepictureinpicture></video>
+              <video class="y-film-v" muted playsinline preload="none" disablepictureinpicture></video>
+              <video class="y-film-v" muted playsinline preload="none" disablepictureinpicture></video>
+            </div>
+          </div>
+        </div>
+        <!-- fişek patlayınca göğe ve kara vuran ışık -->
+        <div class="y-isik"></div>
+        <div class="y-isik-yer"></div>
+        <canvas class="y-ates"></canvas>
+        <canvas class="y-kar"></canvas>
+      </div>
+    </div>
+    <!-- kürenin camı: çemberin kenarındaki halka ve yansıma -->
+    <div class="y-cam"></div>
+  </div>
+
+  <!-- Yazılar: ekrana sabit; kaydırdıkça sırayla görünür -->
+  <div class="y-yazi">
+    <h1 class="y-baslik" data-metin="baslik">
+      <span class="y-hitap">Sevgilim,</span>
+      <span class="y-satir y-s1">ışıkları</span>
+      <span class="y-satir y-s2">senin için dizdim</span>
+    </h1>
+    <p class="y-soz y-yol-soz" data-metin="yol-soz">Sen yürüdükçe yanıyorlar.</p>
+    <p class="y-kutlama" data-metin="kutlama">Mutlu yıllar, sevgilim.</p>
+    <p class="y-ipucu y-kaydir" data-metin="kaydir">
+      <span>Aşağı kaydır</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+    </p>
+    <!-- yol boyunca altta duran küçük ok (yazısız) -->
+    <i class="y-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></i>
+  </div>
+
+  <!-- Ağaçtan çıkan mektup. Metni değiştirmek için yalnızca bu article'ın içindeki .metin'i değiştir. -->
+  <div class="y-mektup" hidden>
+    <div class="y-kutu">
+      <div class="y-zarf-ic y-zp" aria-hidden="true"></div>
+      <div class="y-okuma">
+        <article class="y-kagit" id="y-kagit" aria-label="Mektup">
+          <div class="metin y-metin" data-metin="mektup">
+            <p class="selam">2026’nın anlamı,</p>
+            <p>Biz kaç kişiyiz?<br>2026’nın 2’si</p>
+            <p>2’yle 6’yı topla<br>8<br>İkimizin ortak rakamı</p>
+            <p>Geriye bir rakam kaldı<br>8’den bir çıkar 7<br>Senin favori rakamın</p>
+            <p>Gördüğün gibi her yol bize çıkıyor</p>
+            <p>Her şey bir yana<br>2026’nın başında bir sunumla başlayan<br>Sonrasındaki gelip gitmelerimde seni göremeyen gözlerime kader yanı başında der gibi gösterdi seni bana<br>Yani anlayacağın,<br>Farkında olmasam da bu yılın başında seninle başladım<br>Ve gayet farkında bir şekilde seninle bitirip yeni yıla başlıyoruz<br>Bu yılın son günü seni görebildim, yeni yılın ilk günü de seni görmek istiyorum</p>
+            <p>2026’da başıma gelen en güzel şey sensin<br>2027’de de beni zorbalamaktan vazgeçme güzelim<br>2026 yılının anlamı sensin</p>
+            <p class="imza">Fatih</p>
+          </div>
+        </article>
+        <button class="y-kapat" type="button" data-metin="kapat">Mektubu kapat</button>
+      </div>
+      <div class="y-zarf-on y-zp" aria-hidden="true"></div>
+      <div class="y-zarf-kapak y-zp" aria-hidden="true"><i class="y-dis"><span data-metin="zarf-yazi">Sevgilime</span></i><i class="y-astar"></i></div>
+      <div class="y-muhur y-zp" aria-hidden="true"></div>
+      <button class="y-zarf-dugme y-zp" type="button" aria-label="Mektubu aç"></button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ===== BALKON: orkide, kar küresi, geri sayım, 2027 kutlaması, dilek fenerleri (balkon.css, balkon.js) ===== -->
+<div id="balkon" aria-hidden="true">
+  <div class="b-dolgu" aria-hidden="true"></div>
+  <div class="kare b-kare">
+    <img class="b-foto" id="b-foto" src="manzara/balkon-gece.webp" alt="" decoding="async">
+    <!-- canlı manzara: aynı karenin döngü videosu (deniz, şehir ışıkları, kar, orkide); kaynağı B_OLCU.canli, oynamazsa fotoğraf kalır -->
+    <video class="b-foto b-canli" id="b-canli" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <!-- gece yarısı: fişekten 2027 karesi (durağan); kaynağını balkon.js'teki B_OLCU verir -->
+    <img class="b-foto b-2027" id="b-2027" alt="" aria-hidden="true" hidden>
+    <div class="b-ay" aria-hidden="true"></div>
+    <div class="b-ampuller" id="b-ampuller" aria-hidden="true"></div>
+    <!-- gök: fenerler ve fişekler; ön plan kaplaması (orkide, küre, korkuluk) bunun üstünde durur -->
+    <canvas class="b-gok" id="b-gok" aria-hidden="true"></canvas>
+    <img class="b-on" id="b-on" alt="" aria-hidden="true" hidden>
+    <!-- kar küresi: dokununca sallanan kopya ve içindeki kar ile fişekler -->
+    <div class="b-salla" id="b-salla" aria-hidden="true">
+      <div class="b-kopya b-kopya-kaide" id="b-kopya-kaide"></div>
+      <div class="b-kopya b-kopya-cam" id="b-kopya-cam"></div>
+      <canvas class="b-kure-tuval" id="b-kure-tuval"></canvas>
+    </div>
+    <!-- gece yarısı videosu: tam kare, her şeyin üstünde oynar (kaynağı B_OLCU.video) -->
+    <video class="b-video" id="b-video" muted playsinline preload="none" aria-hidden="true"></video>
+    <button class="b-kure" id="b-kure" type="button" aria-label="Kar küresi: karı savurmak için dokun ya da sürükle"></button>
+    <div class="b-fenerler" id="b-fenerler"></div>
+    <div class="b-dilek" id="b-dilek" role="status" aria-live="polite"><p class="b-dilek-yazi" id="b-dilek-yazi" data-metin="dilek"></p></div>
+  </div>
+  <!-- Dilekler: her satır bir fener. Metinleri Fatih yazar; fener sayısı satır sayısı kadardır. -->
+  <ol id="b-dilekler" hidden>
+    <li data-metin="dilek">Seni istiyorum</li>
+    <li data-metin="dilek">Bizi sağlıklı, mutlu ve sevdiklerimizle beraber görmek istiyorum</li>
+    <li data-metin="dilek">2027’yi seninle bitirmek ve 2028’e seninle girmek istiyorum</li>
+    <li data-metin="dilek">İşlerimizde başarılı olalım istiyorum</li>
+    <li data-metin="dilek">Sevdiklerimizin ve değer verdiklerimizin sağlıklı ve yanımızda olmasını istiyorum</li>
+  </ol>
+  <!-- Gökteki sayaç: gece yarısına kalan süre (yalnız rakam); son 60 saniyede yerini büyük rakamlara bırakır -->
+  <p class="b-kalan" id="b-kalan" hidden aria-label="Yeni yıla kalan süre"><span id="b-kalan-sure"></span></p>
+</div>
+<!-- Geri sayım: 23:59:00'dan gece yarısına, her şeyin üstünde; rakamları balkon.js yazar (60 … 1) -->
+<div id="b-sayac" role="timer" aria-live="off" hidden></div>
+<!-- Baştan oynat: balkonda sol altta; kaydı silip sayfayı baştan açar (açılmış plak paketleri ve kutlama kaydı kalır) -->
+<button class="b-bastan" id="b-bastan" type="button" aria-label="Baştan oynat">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 9.2A7.4 7.4 0 1 1 4.6 12"/><path d="M4.4 4.6v4.8h4.8"/></svg>
+</button>
+
+<!-- İkinci mektup: balkonda, kar küresinin solunda duran zarf. Dokununca öne gelir, basılı tutunca açılır.
+     Mektubun metnini değiştirmek için yalnız .metin içindeki <p> satırlarını değiştir (her paragraf tek satırda).
+     Şarkı: #sarki öğesinin data-sarki özniteliğine Spotify bağlantısı yazılır.
+     Şarkı yerinin tasarımı: kökteki data-m-sarki="1|2|3" (1 plak, 2 bilet, 3 yalın); adreste ?sarki=N de seçer. -->
+<div id="mektup2" data-m-sarki="1">
+  <div class="kare m-kare">
+    <i class="m-yama" aria-hidden="true"></i>
+    <button class="m-nokta" id="m-nokta" type="button" aria-label="Mektubu al"><i class="m-pirilti" aria-hidden="true"></i></button>
+  </div>
+  <div class="m-perde" id="m-perde" aria-hidden="true"></div>
+  <div class="m-sahne">
+    <div class="m-zarf" id="m-zarf">
+      <i class="m-zp m-ic" aria-hidden="true"></i>
+      <i class="m-zp m-uc" aria-hidden="true"></i>
+      <i class="m-zp m-on" aria-hidden="true"></i>
+      <div class="m-zp m-kapak" aria-hidden="true"><i class="m-dis"></i><i class="m-astar"></i></div>
+      <button class="m-muhur" id="m-muhur" type="button" aria-label="Mühür: mektubu açmak için basılı tut">
+        <i class="m-muhur-yuz" aria-hidden="true"></i>
+        <svg class="m-cember" viewBox="0 0 60 60" aria-hidden="true"><circle class="m-iz" cx="30" cy="30" r="27"/><circle class="m-halka" cx="30" cy="30" r="27"/></svg>
+      </button>
+    </div>
+    <p class="m-ipucu" data-metin="m-ipucu">Basılı tut</p>
+  </div>
+  <div class="m-okur" id="m-okur" tabindex="-1">
+    <article class="m-kagit" id="m-kagit" aria-label="Mektup" data-metin="m-mektup">
+      <div class="metin m-metin">
+        <p class="selam">2026’nın anlamı,</p>
+        <p>Biz kaç kişiyiz?<br>2026’nın 2’si</p>
+        <p>2’yle 6’yı topla<br>8<br>İkimizin ortak rakamı</p>
+        <p>Geriye bir rakam kaldı<br>8’den bir çıkar 7<br>Senin favori rakamın</p>
+        <p>Gördüğün gibi her yol bize çıkıyor</p>
+        <p>Her şey bir yana<br>2026’nın başında bir sunumla başlayan<br>Sonrasındaki gelip gitmelerimde seni göremeyen gözlerime kader yanı başında der gibi gösterdi seni bana<br>Yani anlayacağın,<br>Farkında olmasam da bu yılın başında seninle başladım<br>Ve gayet farkında bir şekilde seninle bitirip yeni yıla başlıyoruz<br>Bu yılın son günü seni görebildim, yeni yılın ilk günü de seni görmek istiyorum</p>
+        <p>2026’da başıma gelen en güzel şey sensin<br>2027’de de beni zorbalamaktan vazgeçme güzelim<br>2026 yılının anlamı sensin</p>
+        <p class="imza">Fatih</p>
+      </div>
+      <!-- Şarkı yeri: üç tasarım da aynı oynatıcıyı (#sarki) barındırır; çevresi değişir -->
+      <div class="m-sarki-alan" id="m-sarki-alan">
+        <div class="m-sarki-ust">
+          <div class="m-plak" aria-hidden="true"><i class="m-plak-disk"></i><i class="m-plak-kilif"></i><i class="m-atas"></i></div>
+          <i class="m-nota" aria-hidden="true"></i>
+          <p class="m-sarki-baslik" data-metin="m-sarki-baslik">Sana bir şarkı</p>
+        </div>
+        <div class="m-calar">
+          <div id="sarki" class="sarki" data-boy="80" data-sarki="https://open.spotify.com/track/0T5iIrXA4p5GsubkhuBIKV" hidden></div>
+          <div class="m-sarki-bos" data-metin="m-sarki-bos">[Şarkı]</div>
+        </div>
+      </div>
+    </article>
+  </div>
+  <button class="m-kapat" id="m-kapat" type="button" data-metin="m-kapat">Mektubu kapat</button>
+</div>
+
+
+<script src="muzik.js?v=0101004315" defer></script>
+<script src="ortak.js?v=0101004315" defer></script>
+<script src="balkon.js?v=0101004315" defer></script>
+<script src="mektup.js?v=0101004315" defer></script>
+<script src="calar.js?v=0101004315" defer></script>
+<script src="plak.js?v=0101004315" defer></script>
+<script src="yol.js?v=0101004315" defer></script>
+<script src="sarki.js?v=0101004315" defer></script>
+</body>
+</html>

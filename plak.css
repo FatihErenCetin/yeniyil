@@ -1,0 +1,122 @@
+/* © 2026 Fatih Eren Çetin. Tüm hakları saklıdır.
+   Plak: sayfanın açılışı. Masadaki hediye paketleri → pikap → pencere → karlı yol. Sınıflar "p-" ile başlar.
+   Fotoğraf kutusu yol parçasındakiyle (.y-kare) aynı ölçüyü kullanır: devir anında kare kımıldamaz. */
+:root { --p-mg: 56.25vh; --p-ml: calc((100vw - 56.25vh) * .5); --p-yum: cubic-bezier(.16, 1, .3, 1); }
+@supports (height: 100lvh) { :root { --p-mg: 56.25lvh; --p-ml: calc((100vw - 56.25lvh) * .5); } }
+
+/* Açılış sürerken sayfa kaymaz */
+html.p-acik, html.p-acik body { overflow: hidden; }
+html.p-acik body { overscroll-behavior: none; }
+
+#plak { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 40; overflow: hidden; background: #070509; opacity: 1;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#plak[hidden] { display: none; }
+#plak.p-soluyor { opacity: 0; pointer-events: none; transition: opacity var(--p-sol, .6s) linear; }
+
+/* ---------- Sahneler: yenisi eskisinin üstünde belirir (arada kararma olmaz), eskisi sonra kalkar ---------- */
+.p-sahne { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; }
+.p-sahne.p-gorunur { opacity: 1; visibility: visible; }
+.p-sahne.p-etkin { pointer-events: auto; }
+.p-masa { z-index: 1; } .p-pikap { z-index: 2; } .p-cam { z-index: 3; }
+.p-ust { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.p-pikap { transition: opacity 1.15s cubic-bezier(.4, 0, .2, 1); }
+.p-kare { position: absolute; top: 0; height: 100%; left: var(--p-ml); width: var(--p-mg); overflow: hidden; }
+.p-foto { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+/* geniş ekranda fotoğraf ortada bir sütundur; kenarları karanlığa erir */
+html.genis .p-masa .p-kare, html.genis .p-pikap .p-kare {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); }
+
+/* ---------- Masa: paketler ---------- */
+.p-masa .p-kare { opacity: 0; transition: opacity .9s linear; }
+.p-masa.p-hazir .p-kare { opacity: 1; }
+.p-paketler { position: absolute; inset: 0; }
+.p-paket { position: absolute; }
+/* açık halin (ve açılırken kalkan sarılı kopyanın) kırpımı: kenarları yumuşak, komşu pakete taşmaz */
+.p-kat { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect; }
+.p-kat-acik { transition: opacity .75s linear .42s; }
+.p-kat-sarili { -webkit-mask-image: none; mask-image: none; }
+/* açık paketlerin fotoğrafı yoksa: mat siyah kılıf çizimle gelir, paketin tamamını örter */
+#plak.p-acik-yok .p-kat-acik { background: linear-gradient(140deg, #232226, #0e0d10 62%) !important; -webkit-mask-image: none; mask-image: none;
+  border-radius: 2.5%; box-shadow: 0 5px 16px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .05); }
+.p-paket.p-acildi .p-kat-acik { opacity: 1; }
+.p-paket.p-hemen .p-kat-acik { transition: none; }
+.p-paket.p-aciliyor .p-kat-sarili { animation: p-sarili 1.3s cubic-bezier(.3, .5, .3, 1) both; }
+@keyframes p-sarili {
+  0% { opacity: 1; transform: scale(1) rotate(0deg); }
+  16% { opacity: 1; transform: scale(1.045) rotate(-1.7deg); }
+  32% { opacity: 1; transform: scale(1.05) rotate(1.5deg); }
+  46% { opacity: 1; transform: scale(1.06) rotate(-.7deg); }
+  100% { opacity: 0; transform: scale(1.17) rotate(2.4deg); }
+}
+/* açılırken paketin üstünden geçen sıcak ışık */
+.p-paket::after { content: ""; position: absolute; inset: -14%; border-radius: 50%; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255, 216, 150, .55), rgba(255, 216, 150, 0) 62%); }
+.p-paket.p-aciliyor::after { animation: p-isilti 1.35s ease-out both; }
+@keyframes p-isilti { 0% { opacity: 0; transform: scale(.6); } 38% { opacity: .9; } 100% { opacity: 0; transform: scale(1.18); } }
+.p-dugme { position: absolute; inset: 3%; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.p-dugme:focus-visible { outline: 2px solid var(--altin); outline-offset: 2px; }
+.p-dugme:active { background: rgba(255, 226, 170, .06); }
+
+/* Kapak: albümün kapağı siyah kılıfın üstüne oturur; fotoğrafın ışığıyla hafifçe kısılır */
+.p-kapak { position: absolute; aspect-ratio: 1; overflow: hidden; border-radius: 1.5%; background: #0d0c10; opacity: 0; pointer-events: none;
+  transform: rotate(var(--p-egim, 0deg)) scale(.95); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
+  transition: opacity .7s linear .62s, transform 1s var(--p-yum) .62s; }
+.p-kapak.p-var { opacity: 1; transform: rotate(var(--p-egim, 0deg)) scale(1); }
+.p-kapak.p-hemen { transition: none; }
+.p-kapak img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; filter: brightness(.86) saturate(.94); }
+.p-kapak::after { content: ""; position: absolute; inset: 0; background: linear-gradient(128deg, rgba(255, 214, 160, .17), rgba(255, 214, 160, 0) 42%, rgba(8, 4, 2, .3)); }
+/* kapak görseli gelmezse: sade kılıf, şarkının adıyla */
+.p-kapak-yazi { position: absolute; inset: 7%; display: grid; place-content: center; gap: .5em; padding: 6%; text-align: center; border: 1px solid rgba(240, 207, 142, .5);
+  color: var(--altin); font: italic 500 calc(var(--p-mg) * .027)/1.16 var(--baslik); text-wrap: balance; }
+.p-kapak-yazi small { font: 400 .62em/1.2 var(--metin); letter-spacing: .06em; color: var(--ipucu); opacity: .85; }
+
+/* ---------- Plak, kılıftan çıkıp pikaba gider ---------- */
+.p-ucan { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; z-index: 5; opacity: 0; will-change: transform, opacity;
+  background:
+    conic-gradient(from 35deg, rgba(255, 255, 255, 0) 0 7%, rgba(255, 255, 255, .13) 12%, rgba(255, 255, 255, 0) 18% 54%, rgba(255, 255, 255, .1) 61%, rgba(255, 255, 255, 0) 68%),
+    repeating-radial-gradient(circle, #09090b 0 1.1%, #151518 1.1% 2.2%);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .6); }
+.p-ucan i { position: absolute; left: 50%; top: 50%; width: var(--p-etiket-oran, 34%); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: #e9dcc0; }
+.p-ucan i img { width: 100%; height: 100%; display: block; object-fit: cover; filter: brightness(.9) saturate(.95); }
+.p-ucan i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #1c1c20; }
+
+/* ---------- Pikap ---------- */
+.p-igne { opacity: 0; transition: opacity .6s cubic-bezier(.4, 0, .2, 1); }
+#plak.p-igne-indi .p-igne { opacity: 1; }
+/* Etiket: plağın ortasındaki yuvarlak kâğıt, seçilen albümün kapağı. Yalnız etiket döner; ışık yerinde kalır. */
+.p-etiket { position: absolute; aspect-ratio: 1; border-radius: 50%; overflow: hidden; opacity: 0; background: #e9dcc0; transition: opacity .5s linear; }
+.p-etiket.p-var { opacity: 1; }
+.p-etiket-doner { position: absolute; inset: 0; display: block; }
+.p-etiket-doner img { width: 100%; height: 100%; display: block; object-fit: cover; filter: brightness(.9) saturate(.95); }
+.p-etiket::before { content: ""; position: absolute; z-index: 2; left: 50%; top: 50%; width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, #d9d9de 0 34%, #26262a 38% 100%); }
+.p-etiket::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .4);
+  background: linear-gradient(128deg, rgba(255, 220, 170, .2), rgba(255, 220, 170, 0) 45%, rgba(0, 0, 0, .32)); }
+#plak.p-caliyor .p-etiket-doner { animation: p-don-ilk 2.4s cubic-bezier(.45, 0, .85, .55) both, p-don 1.8s linear 2.4s infinite; }
+@keyframes p-don-ilk { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes p-don { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.p-kol { position: absolute; padding: 0; border: 0; border-radius: 14px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.p-kol:focus-visible { outline: 2px solid var(--altin); outline-offset: -6px; }
+#plak.p-igne-indi .p-kol { cursor: default; }
+
+/* ---------- Pencere: videolar ve aralarındaki durağan kareler ---------- */
+.p-cam .p-foto { opacity: 0; }
+.p-cam .p-foto.p-gor { opacity: 1; }
+.p-video { transition: opacity .3s linear; }
+
+/* ---------- İpuçları ---------- */
+.p-yazi { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; z-index: 6; pointer-events: none; }
+.p-ipucu { position: absolute; left: 0; right: 0; bottom: max(4.5vh, 24px); bottom: calc(max(4.5svh, 24px) + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 0 18px; text-align: center;
+  font: italic 500 clamp(1.3rem, 5.6vw, 1.95rem)/1.2 var(--baslik); color: var(--ipucu); text-shadow: 0 1px 14px rgba(5, 3, 2, .92), 0 0 3px rgba(5, 3, 2, .7);
+  opacity: 0; transition: opacity .8s linear; }
+#plak[data-ipucu="masa"] .p-ipucu-masa, #plak[data-ipucu="pikap"] .p-ipucu-pikap { opacity: .96; }
+
+/* ---------- Hareket azaltma: sallanma, uçuş, dönme yok; yalnız yumuşak geçiş ---------- */
+.sakin .p-paket.p-aciliyor .p-kat-sarili, .sakin .p-paket.p-aciliyor::after { animation: none; }
+.sakin .p-kat-acik { transition: opacity .5s linear; }
+.sakin .p-kapak { transition: opacity .5s linear .2s; transform: rotate(var(--p-egim, 0deg)); }
+.sakin #plak.p-caliyor .p-etiket-doner { animation: none; }

@@ -1,0 +1,203 @@
+/* © 2026 Fatih Eren Çetin. Tüm hakları saklıdır.
+   İkinci mektup: balkonda, kar küresinin solunda duran zarf. Dokununca öne gelir, basılı tutunca açılır;
+   kâğıdın altında şarkı yeri (üç tasarım: data-m-sarki="1|2|3").
+   Bu dosyadaki her ad m- ile başlar; kurallar #mektup2 altında durur, öbür parçalara sızmaz. */
+
+#mektup2 { position: fixed; inset: 0; z-index: 30; pointer-events: none; visibility: hidden;
+  --m-zw: 300px; --m-zh: 212px; --m-ust: 40vh;
+  /* korkuluktaki duruş (mektup.js ölçer) */
+  --m-ydx: 0px; --m-ydy: 0px; --m-ys: .3;
+  --m-dx: var(--m-ydx); --m-dy: var(--m-ydy); --m-s: var(--m-ys); --m-rot: var(--m-egim, 8deg);
+  --m-tit: 0deg; --m-p: 0; --m-ka: 0deg;
+  --m-zarf: #43154f; --m-zarf-koyu: #380f43; --m-yaldiz: #e6c98a; }
+#mektup2.m-etkin { visibility: visible; }
+/* önde ve açıkken: ekranın ortası, dik, tam boy */
+#mektup2.m-onde, #mektup2.m-acildi { --m-dx: 0px; --m-dy: 0px; --m-s: 1; --m-rot: 0deg; }
+
+/* Tek başına denemede arkaya konan balkon fotoğrafı (mektup.js ekler) */
+#mektup2 .m-gecici { background: url("manzara/balkon-gece.webp") center / 100% 100% no-repeat; }
+
+/* ---------- Korkuluktaki zarf: dokunma alanı, mühürdeki parıltı, yama ---------- */
+#mektup2 .m-kare { pointer-events: none; }
+#mektup2 .m-nokta { position: absolute; left: var(--m-nx, 56.9%); top: var(--m-ny, 92.45%); width: var(--m-ng, 16.6%); height: var(--m-nb, 7%);
+  min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; border-radius: 4px; cursor: pointer;
+  transform: translate(-50%, -50%) rotate(var(--m-egim, 8deg)); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#mektup2.m-etkin .m-nokta { pointer-events: auto; }
+#mektup2.m-etkin.m-onde .m-nokta, #mektup2.m-etkin.m-acildi .m-nokta, #mektup2.m-etkin.m-gorunur .m-nokta { pointer-events: none; }
+#mektup2 .m-nokta::before { content: ""; position: absolute; inset: -2px -2px -8px -8px; }
+#mektup2 .m-nokta:focus-visible { outline: 2px solid var(--altin); outline-offset: 3px; }
+#mektup2 .m-pirilti { position: absolute; left: 48%; top: 53%; width: 36%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: 0;
+  transform: translate(-50%, -50%) scale(.6);
+  background: radial-gradient(circle, rgba(255, 244, 210, .95) 0, rgba(255, 214, 140, .5) 24%, rgba(255, 200, 120, 0) 64%);
+  animation: m-pirilti 5.4s ease-in-out 1.8s infinite; }
+#mektup2 .m-pirilti::after { content: ""; position: absolute; inset: -28%;
+  background: linear-gradient(90deg, rgba(255, 246, 220, 0) 0, rgba(255, 246, 220, .95) 50%, rgba(255, 246, 220, 0) 100%) center / 100% 1.5px no-repeat,
+    linear-gradient(180deg, rgba(255, 246, 220, 0) 0, rgba(255, 246, 220, .95) 50%, rgba(255, 246, 220, 0) 100%) center / 1.5px 100% no-repeat; }
+@keyframes m-pirilti {
+  0%, 60%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(0deg); }
+  72% { opacity: .95; transform: translate(-50%, -50%) scale(1.12) rotate(18deg); }
+  84% { opacity: .12; transform: translate(-50%, -50%) scale(.85) rotate(30deg); } }
+#mektup2.m-gorunur .m-pirilti, #mektup2.m-onde .m-pirilti, #mektup2.m-acildi .m-pirilti { animation: none; opacity: 0; }
+/* Zarf yerinden kalkınca fotoğraftaki zarfın üstüne binen yama (zarfsız kareden kesilmiş parça) */
+#mektup2 .m-yama { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; opacity: 0; pointer-events: none; }
+#mektup2.m-alindi .m-yama.m-var { opacity: 1; transition: opacity .25s linear; }   /* kalkarken belirir; zarf yerine konunca anında kalkar */
+
+/* ---------- Arka plan: zarf öndeyken balkon kararır ---------- */
+#mektup2 .m-perde { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(12, 9, 26, .5), rgba(5, 4, 14, .82));
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); transition: opacity .6s var(--yumusak); }
+#mektup2.m-etkin.m-onde .m-perde, #mektup2.m-etkin.m-acildi .m-perde { opacity: 1; pointer-events: auto; }
+
+/* ---------- Öndeki zarf (fotoğraf katmanları: gövde, kâğıdın ucu, cep, kapak, mühür) ---------- */
+#mektup2 .m-sahne { position: absolute; inset: 0; pointer-events: none; }
+#mektup2 .m-zarf { position: absolute; left: 50%; top: var(--m-ust); width: var(--m-zw); height: var(--m-zh);
+  margin: calc(var(--m-zh) / -2) 0 0 calc(var(--m-zw) / -2); opacity: 0; visibility: hidden;
+  transform: translate(var(--m-dx), var(--m-dy)) rotate(calc(var(--m-rot) + var(--m-tit))) scale(var(--m-s)); will-change: transform;
+  touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#mektup2.m-etkin.m-gorunur .m-zarf { opacity: 1; visibility: visible; }
+#mektup2.m-ucus .m-zarf { transition: transform 1.05s cubic-bezier(.45, .02, .2, 1), opacity .45s linear; }
+#mektup2.m-basili .m-zarf { transition: none; }
+#mektup2.m-etkin.m-onde .m-zarf { pointer-events: auto; cursor: pointer; }
+/* mektup açılınca zarf aşağı çekilir */
+#mektup2.m-etkin.m-acildi .m-zarf { opacity: 0; transform: translate(0, 38vh) scale(.92); transition: transform .7s var(--yumusak), opacity .5s linear; pointer-events: none; }
+#mektup2 .m-zp { position: absolute; inset: 0; }
+#mektup2 .m-ic { z-index: 1; border-radius: 1.2%; background: url("mektup/govde.webp") center / 100% 100% no-repeat; box-shadow: 0 20px 40px rgba(0, 0, 0, .5); }
+/* kâğıdın ucu: kapak kalkınca cebin arkasından yükselir */
+#mektup2 .m-uc { z-index: 2; inset: 12% 7% 8% 7%; border-radius: 2px; background: url("mektup/kagit.webp") center top / cover no-repeat, var(--kagit);
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, .3); transition: transform .55s var(--yumusak); }
+#mektup2.m-cikti .m-uc { transform: translateY(-56%); }
+#mektup2 .m-on { z-index: 3; background: url("mektup/cep.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 -1px 2px rgba(0, 0, 0, .4)); }
+#mektup2 .m-kapak { z-index: 4; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+#mektup2 .m-kapak i { position: absolute; inset: 0; transform-origin: 50% 0; transform: perspective(900px) rotateX(var(--m-ka)); transition: transform .32s ease-in; }
+#mektup2 .m-dis { background: url("mektup/kapak.webp") center / 100% 100% no-repeat;
+  clip-path: polygon(0 0, 0 5.6%, 1% 8.4%, 46.9% 74.7%, 48.4% 77.2%, 50% 78%, 51.6% 77.2%, 53.1% 74.7%, 99% 8.4%, 100% 5.6%, 100% 0); }
+#mektup2 .m-astar { display: none; background: url("mektup/astar.webp") top center / 100% auto no-repeat; }
+#mektup2.m-kalkik .m-kapak { z-index: 1; }
+#mektup2.m-kalkik .m-kapak i { transition-timing-function: ease-out; }
+#mektup2.m-kalkik .m-dis { display: none; }
+#mektup2.m-kalkik .m-astar { display: block; }
+/* Mühür: orkide kabartmalı balmumu, kapağın ucunda. Basılı tutulur. */
+#mektup2 .m-muhur { position: absolute; z-index: 5; left: 50%; top: 72.5%; width: 20.7%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  transform: translate(-50.8%, -50%); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); touch-action: none; -webkit-tap-highlight-color: transparent;
+  transition: opacity .35s linear, transform .35s var(--yumusak); }
+#mektup2 .m-muhur:focus-visible { outline: 2px solid var(--altin); outline-offset: 8px; }
+#mektup2 .m-muhur::before { content: ""; position: absolute; inset: -58%; border-radius: 50%; z-index: -1; opacity: var(--m-p); transform: scale(calc(.7 + var(--m-p) * .36));
+  background: radial-gradient(circle, rgba(255, 236, 190, .95) 0, rgba(255, 196, 120, .7) 26%, rgba(255, 130, 150, .3) 48%, rgba(255, 130, 150, 0) 70%); }
+#mektup2.m-hazir:not(.m-basili) .m-muhur::before { animation: m-nabiz 2.6s ease-in-out infinite; }
+@keyframes m-nabiz { 0%, 100% { opacity: .18; transform: scale(.76); } 50% { opacity: .8; transform: scale(1.06); } }
+#mektup2 .m-muhur-yuz { position: absolute; inset: 0; background: url("mektup/muhur.webp") center / 100% 100% no-repeat; }
+#mektup2 .m-cember { position: absolute; inset: -20%; width: 140%; height: 140%; transform: rotate(-90deg); overflow: visible; pointer-events: none; }
+#mektup2 .m-cember circle { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+#mektup2 .m-iz { stroke: rgba(240, 207, 142, .22); opacity: 0; transition: opacity .25s linear; }
+#mektup2.m-basili .m-iz { opacity: 1; }
+#mektup2 .m-halka { stroke: #ffe2a8; stroke-dasharray: 169.65px; stroke-dashoffset: 169.65px; filter: drop-shadow(0 0 2px rgba(255, 214, 140, .9)); }   /* doluluğu mektup.js yazar */
+#mektup2.m-kirik .m-muhur { opacity: 0; transform: translate(-50.8%, -50%) scale(1.35); pointer-events: none; }
+/* İpucu: zarfın altında */
+#mektup2 .m-ipucu { position: absolute; left: 0; right: 0; top: calc(var(--m-ust) + var(--m-zh) / 2 + 26px); margin: 0; text-align: center;
+  font: italic 500 clamp(1.05rem, 4.6vw, 1.3rem)/1.2 var(--baslik); letter-spacing: .01em; color: var(--ipucu); text-shadow: 0 1px 10px rgba(0, 0, 0, .7);
+  opacity: 0; transform: translateY(6px); transition: opacity .5s linear, transform .6s var(--yumusak); pointer-events: none; -webkit-user-select: none; user-select: none; }
+#mektup2.m-etkin.m-onde.m-hazir:not(.m-basili):not(.m-aciliyor) .m-ipucu { opacity: .92; transform: none; }
+
+/* ---------- Açık mektup: kaydırılabilir kâğıt ---------- */
+#mektup2 .m-okur { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; outline: none;
+  padding: max(68px, calc(env(safe-area-inset-top, 0px) + 60px)) 0 max(108px, calc(env(safe-area-inset-bottom, 0px) + 100px));
+  visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .35s linear, visibility 0s .35s; }
+#mektup2.m-etkin.m-acildi .m-okur { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .3s linear, visibility 0s; }
+/* Kâğıt, alttaki "Mektubu kapat" düğmesine varmadan eriyerek biter: uzun mektupta satırlar düğmenin altında kalmaz */
+#mektup2 .m-okur { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 118px), transparent calc(100% - 62px)); mask-image: linear-gradient(to bottom, #000 calc(100% - 118px), transparent calc(100% - 62px)); }
+#mektup2 .m-kagit { position: relative; display: flow-root; width: min(92%, 30rem); margin: 0 auto; color: var(--murekkep); border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(70, 50, 30, 0) calc(33.3% - 2px), rgba(70, 50, 30, .09) 33.3%, rgba(255, 255, 255, .4) calc(33.3% + 1px), rgba(255, 255, 255, 0) calc(33.3% + 4px)),
+    linear-gradient(180deg, rgba(70, 50, 30, 0) calc(66.6% - 2px), rgba(70, 50, 30, .09) 66.6%, rgba(255, 255, 255, .4) calc(66.6% + 1px), rgba(255, 255, 255, 0) calc(66.6% + 4px)),
+    url("mektup/kagit.webp") center / cover no-repeat, var(--kagit);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, .5); -webkit-user-select: text; user-select: text;
+  transform-origin: 50% 0; transform: perspective(1200px) translateY(var(--m-ky, 22vh)) rotateX(-24deg) scale(.56);
+  transition: transform .45s cubic-bezier(.5, 0, .8, .4); }
+#mektup2.m-acildi .m-kagit { transform: none; transition: transform .8s var(--yumusak); }
+#mektup2 .m-metin { position: relative; width: auto; height: auto; margin: 0; padding: 58px 30px 30px; overflow: visible; clip-path: none; }
+#mektup2 .m-metin::before { content: ""; position: absolute; left: 50%; top: 20px; width: 26px; height: 26px; margin-left: -13px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Cg fill='%23b8924a'%3E%3Cellipse cx='0' cy='-8.5' rx='3.4' ry='7'/%3E%3Cellipse cx='-8.4' cy='-1.6' rx='7.4' ry='5.6'/%3E%3Cellipse cx='8.4' cy='-1.6' rx='7.4' ry='5.6'/%3E%3Cellipse cx='-5.4' cy='7.6' rx='3.2' ry='6.4' transform='rotate(35 -5.4 7.6)'/%3E%3Cellipse cx='5.4' cy='7.6' rx='3.2' ry='6.4' transform='rotate(-35 5.4 7.6)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+#mektup2 .m-metin p { margin: 0; padding: 0; font: 400 1.16rem/1.5 var(--metin); color: var(--murekkep); text-align: left; text-wrap: pretty; text-shadow: none; }
+#mektup2 .m-metin p + p { margin-top: .85em; }
+#mektup2 .m-metin .selam { font: italic 600 2.05rem/1.1 var(--baslik); letter-spacing: -.006em; color: var(--vurgu); margin-bottom: .3em; }
+#mektup2 .m-metin .imza { font: italic 600 2rem/1 var(--baslik); letter-spacing: -.006em; color: var(--vurgu); margin-top: 1em; text-align: right; padding-right: .15em; }
+
+/* Mektubu kapat: okurken altta durur */
+#mektup2 .m-kapat { position: absolute; left: 50%; bottom: max(16px, calc(env(safe-area-inset-bottom, 0px) + 10px)); min-height: 44px; padding: 12px 24px;
+  border: 1px solid rgba(230, 201, 138, .55); border-radius: 999px; background: var(--m-zarf-koyu); color: var(--altin); cursor: pointer;
+  font: italic 500 1.08rem/1 var(--baslik); letter-spacing: .01em; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); -webkit-tap-highlight-color: transparent;
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, 14px);
+  transition: opacity .3s linear, visibility 0s .3s, transform .5s var(--yumusak), background-color .2s linear; }
+#mektup2.m-etkin.m-acildi .m-kapat { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); transition-delay: .45s, .45s, .45s, 0s; }
+#mektup2 .m-kapat:hover { background: var(--m-zarf); }
+#mektup2 .m-kapat:active { transform: translate(-50%, 1px) scale(.98); }
+#mektup2 .m-kapat:focus-visible { outline: 2px solid var(--altin); outline-offset: 3px; }
+
+/* ---------- Şarkı yeri ---------- */
+/* Bağlantı yokken: yerelde yer tutucu iskelet görünür (tasarımlar karşılaştırılabilsin), canlıda şarkı yeri hiç görünmez */
+#mektup2 .m-sarki-alan { display: none; position: relative; margin: 6px 30px 0; padding: 0 0 34px; }
+#mektup2.m-sarki-var .m-sarki-alan, #mektup2.m-yerel .m-sarki-alan { display: block; }
+#mektup2 .m-sarki-ust { display: flex; align-items: flex-end; gap: 14px; }
+#mektup2 .m-sarki-baslik { margin: 0; padding: 0; font: italic 600 1.5rem/1.05 var(--baslik); letter-spacing: -.006em; color: var(--vurgu); text-align: left; text-shadow: none; }
+#mektup2 .m-calar { position: relative; margin-top: 14px; }
+#mektup2 .sarki { display: block; width: 100%; max-width: none; min-height: 80px; margin: 0; padding: 0; border-radius: 12px; overflow: hidden; background: none; box-shadow: 0 6px 16px rgba(36, 26, 41, .22); }
+#mektup2 .sarki[hidden] { display: none; }
+#mektup2 .sarki iframe { display: block; }
+#mektup2 .m-sarki-bos { display: none; height: 80px; place-items: center; border: 1.5px dashed rgba(138, 42, 60, .5); border-radius: 12px;
+  font: italic 500 1.05rem/1 var(--baslik); color: rgba(138, 42, 60, .8); background: rgba(138, 42, 60, .05); }
+#mektup2.m-yerel:not(.m-sarki-var) .m-sarki-bos { display: grid; }
+/* küçük nota işareti (2 ve 3. tasarımda) */
+#mektup2 .m-nota { display: none; flex: none; width: 17px; height: 19px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M8 3.2v12.3a4 4 0 1 0 2 3.4V8.1l9-2.3v7.7a4 4 0 1 0 2 3.4V0z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 24'%3E%3Cpath d='M8 3.2v12.3a4 4 0 1 0 2 3.4V8.1l9-2.3v7.7a4 4 0 1 0 2 3.4V0z'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* 1. Plak: kâğıda ataşla tutturulmuş küçük kılıf, yarı çıkmış plak; şarkı çalarken plak döner */
+#mektup2[data-m-sarki="1"] .m-sarki-alan { margin-top: 22px; }
+#mektup2 .m-plak { display: none; position: relative; flex: none; width: 150px; height: 104px; }
+#mektup2[data-m-sarki="1"] .m-plak { display: block; }
+#mektup2 .m-plak-disk { position: absolute; left: 54px; top: 6px; width: 92px; height: 92px; border-radius: 50%; box-shadow: 0 3px 8px rgba(0, 0, 0, .35);
+  background:
+    radial-gradient(circle, #1a1320 0 3%, #ecd49c 3.6% 16.5%, #b8924a 17% 18.6%, rgba(0, 0, 0, 0) 19.2%),
+    conic-gradient(from 25deg, rgba(255, 255, 255, 0) 0 7%, rgba(255, 255, 255, .2) 13%, rgba(255, 255, 255, 0) 20% 50%, rgba(255, 255, 255, .14) 58%, rgba(255, 255, 255, 0) 67%),
+    repeating-radial-gradient(circle, #16121a 0 1.2px, #262030 1.2px 2.4px);
+  animation: m-don 3.4s linear infinite; animation-play-state: paused; }
+#mektup2.m-caliyor .m-plak-disk { animation-play-state: running; }
+@keyframes m-don { to { transform: rotate(360deg); } }
+#mektup2 .m-plak-kilif { position: absolute; left: 0; top: 4px; width: 96px; height: 96px; border-radius: 3px; transform: rotate(-3deg);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Cg fill='%23e6c98a'%3E%3Cellipse cx='0' cy='-8.5' rx='3.4' ry='7'/%3E%3Cellipse cx='-8.4' cy='-1.6' rx='7.4' ry='5.6'/%3E%3Cellipse cx='8.4' cy='-1.6' rx='7.4' ry='5.6'/%3E%3Cellipse cx='-5.4' cy='7.6' rx='3.2' ry='6.4' transform='rotate(35 -5.4 7.6)'/%3E%3Cellipse cx='5.4' cy='7.6' rx='3.2' ry='6.4' transform='rotate(-35 5.4 7.6)'/%3E%3C/g%3E%3C/svg%3E") center / 40% no-repeat,
+    linear-gradient(135deg, #4d1859, #35103f);
+  box-shadow: inset 0 0 0 1px rgba(230, 201, 138, .6), inset 0 0 0 5px #3a1145, inset 0 0 0 6px rgba(230, 201, 138, .28), 0 6px 14px rgba(0, 0, 0, .3); }
+#mektup2 .m-atas { position: absolute; left: 16px; top: -15px; width: 15px; height: 40px; transform: rotate(7deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 40' fill='none' stroke='%23c9a45c' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M11 9v21a4 4 0 0 1-8 0V7a3 3 0 0 1 6 0v21a1.2 1.2 0 0 1-2.4 0V11'/%3E%3C/svg%3E") center / contain no-repeat; }
+#mektup2[data-m-sarki="1"] .m-sarki-baslik { padding-bottom: 8px; }
+
+/* 2. Bilet: kenarı çentikli, bordo-altın küçük bir konser bileti; oynatıcı koparma çizgisinin altında */
+#mektup2[data-m-sarki="2"] .m-sarki-alan { margin: 26px 22px 30px; padding: 13px 14px 14px; border-radius: 10px; color: var(--m-yaldiz);
+  background: linear-gradient(135deg, #4d1859, #35103f); box-shadow: 0 8px 18px rgba(36, 26, 41, .28);
+  -webkit-mask: radial-gradient(circle at 0 46px, rgba(0, 0, 0, 0) 0 8px, #000 8.6px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% 46px, rgba(0, 0, 0, 0) 0 8px, #000 8.6px) right top / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 46px, rgba(0, 0, 0, 0) 0 8px, #000 8.6px) left top / 51% 100% no-repeat, radial-gradient(circle at 100% 46px, rgba(0, 0, 0, 0) 0 8px, #000 8.6px) right top / 51% 100% no-repeat; }
+#mektup2[data-m-sarki="2"] .m-sarki-ust { align-items: center; justify-content: space-between; height: 20px; flex-direction: row-reverse; }
+#mektup2[data-m-sarki="2"] .m-nota { display: block; width: 15px; height: 17px; }
+#mektup2[data-m-sarki="2"] .m-sarki-baslik { font: 600 .78rem/1 var(--metin); letter-spacing: .24em; text-transform: uppercase; color: var(--m-yaldiz); }
+#mektup2[data-m-sarki="2"] .m-calar { margin-top: 12px; padding-top: 13px; border-top: 1.5px dashed rgba(230, 201, 138, .5); }
+#mektup2[data-m-sarki="2"] .sarki { box-shadow: 0 0 0 1px rgba(230, 201, 138, .35); }
+#mektup2[data-m-sarki="2"] .m-sarki-bos { border-color: rgba(230, 201, 138, .6); color: var(--m-yaldiz); background: rgba(230, 201, 138, .06); }
+
+/* 3. Yalın: ince altın çizgi, ortasında küçük nota; oynatıcı doğrudan kâğıdın üstünde, başlık yok */
+#mektup2[data-m-sarki="3"] .m-sarki-alan { margin-top: 14px; }
+#mektup2[data-m-sarki="3"] .m-sarki-ust { align-items: center; gap: 12px; color: var(--altin-koyu); }
+#mektup2[data-m-sarki="3"] .m-sarki-ust::before, #mektup2[data-m-sarki="3"] .m-sarki-ust::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .55; }
+#mektup2[data-m-sarki="3"] .m-nota { display: block; }
+#mektup2[data-m-sarki="3"] .m-sarki-baslik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#mektup2[data-m-sarki="3"] .sarki { box-shadow: none; }
+
+/* ---------- Geçişsiz anlar ve hareket azaltma ---------- */
+#mektup2.m-aninda, #mektup2.m-aninda * { transition: none !important; }
+.sakin #mektup2, .sakin #mektup2 * { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
+.sakin #mektup2 .m-pirilti { opacity: .4; transform: translate(-50%, -50%); }
+.sakin #mektup2.m-gorunur .m-pirilti { opacity: 0; }
+.sakin #mektup2 .m-kagit { transform: none; }
+
+/* Betik çalışmazsa mektup parçası hiç görünmez (zarf fotoğrafta durur) */
+html:not(.js) #mektup2 { display: none; }
